@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Report — CS348{% endblock %}
+
+{% block content %}
+
+<div class="heading">
+    <div>
+        <h1>Inventory Report</h1>
+        <p>Filter products and display database results.</p>
+    </div>
+</div>
+
+<form method="get" class="panel report-filters">
+
+    <div class="filter-grid">
+
+        <label>
+            Category
+            <select name="category_id">
+                <option value="">All categories</option>
+
+                {% for c in categories %}
+                <option
+                    value="{{ c.category_id }}"
+                    {% if filters.category_id == c.category_id|string %}
+                        selected
+                    {% endif %}
+                >
+                    {{ c.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Minimum price
+            <input
+                type="number"
+                name="min_price"
+                min="0"
+                step="0.01"
+                value="{{ filters.min_price }}"
+            >
+        </label>
+
+        <label>
+            Maximum price
+            <input
+                type="number"
+                name="max_price"
+                min="0"
+                step="0.01"
+                value="{{ filters.max_price }}"
+            >
+        </label>
+
+        <label>
+            Minimum quantity
+            <input
+                type="number"
+                name="min_quantity"
+                min="0"
+                step="1"
+                value="{{ filters.min_quantity }}"
+            >
+        </label>
+
+        <label>
+            Maximum quantity
+            <input
+                type="number"
+                name="max_quantity"
+                min="0"
+                step="1"
+                value="{{ filters.max_quantity }}"
+            >
+        </label>
+
+    </div>
+
+    <div class="buttons">
+        <button class="button" type="submit">
+            Generate Report
+        </button>
+
+        <a class="button secondary" href="{{ url_for('report') }}">
+            Clear Filters
+        </a>
+    </div>
+
+</form>
+
+<div class="metrics">
+
+    <div class="metric">
+        <span>Matching products</span>
+        <strong>{{ rows|length }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Total units</span>
+        <strong>{{ total_units }}</strong>
+    </div>
+
+    <div class="metric">
+        <span>Total inventory value</span>
+        <strong>${{ '%.2f'|format(inventory_value) }}</strong>
+    </div>
+
+</div>
+
+<div class="panel table-scroll">
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Inventory value</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for p in rows %}
+            <tr>
+                <td>{{ p.product_id }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.category }}</td>
+                <td>${{ '%.2f'|format(p.price) }}</td>
+                <td>{{ p.quantity }}</td>
+                <td>${{ '%.2f'|format(p.inventory_value) }}</td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="6">
+                    No products match the selected filters.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<p class="hint">
+    Generate a report, edit a product, and generate the
+    same report again to demonstrate how the database
+    changes are reflected.
+</p>
+
+{% endblock %}
